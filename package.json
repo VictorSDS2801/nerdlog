@@ -1,0 +1,22 @@
+{
+  "name": "nerdlog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Unified tracker for games, movies, series, anime, manga and books",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3"
+  }
+}
