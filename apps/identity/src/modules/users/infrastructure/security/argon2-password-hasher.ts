@@ -15,4 +15,8 @@ export class Argon2PasswordHasher extends PasswordHasher {
   override hash(plain: string): Promise<string> {
     return argon2.hash(plain, HASH_OPTIONS);
   }
+
+  override verify(hash: string, plain: string): Promise<boolean> {
+    return argon2.verify(hash, plain);
+  }
 }

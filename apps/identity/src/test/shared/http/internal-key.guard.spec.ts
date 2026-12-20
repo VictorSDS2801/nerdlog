@@ -17,6 +17,7 @@ describe('InternalKeyGuard', () => {
     AppConfig.fromEnv({
       MONGODB_URI: 'mongodb://localhost:27018/identity_db',
       INTERNAL_API_KEY: KEY,
+      JWT_SECRET: 'j'.repeat(32),
     }),
   );
 

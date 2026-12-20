@@ -153,3 +153,12 @@ describe('User.assertValidPassword', () => {
     });
   });
 });
+
+describe('User.isPasswordLengthValid', () => {
+  it('is true only for passwords between 8 and 128 characters', () => {
+    expect(User.isPasswordLengthValid('1234567')).toBe(false);
+    expect(User.isPasswordLengthValid('12345678')).toBe(true);
+    expect(User.isPasswordLengthValid('a'.repeat(128))).toBe(true);
+    expect(User.isPasswordLengthValid('a'.repeat(129))).toBe(false);
+  });
+});

@@ -17,6 +17,6 @@ import { InternalUsersController } from './presentation/http/internal-users.cont
     { provide: UserRepository, useClass: MongooseUserRepository },
     { provide: PasswordHasher, useClass: Argon2PasswordHasher },
   ],
-  exports: [RegistrationService],
+  exports: [RegistrationService, UserRepository, PasswordHasher],
 })
 export class UsersModule {}

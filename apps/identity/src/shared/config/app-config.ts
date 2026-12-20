@@ -10,6 +10,8 @@ const envSchema = z.object({
       'must be a MongoDB connection string (mongodb:// or mongodb+srv://)',
     ),
   INTERNAL_API_KEY: z.string().min(32, 'must have at least 32 characters'),
+  JWT_SECRET: z.string().min(32, 'must have at least 32 characters'),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
 });
 
 export type NodeEnv = z.infer<typeof envSchema>['NODE_ENV'];
@@ -20,6 +22,8 @@ export class AppConfig {
     public readonly port: number,
     public readonly mongodbUri: string,
     public readonly internalApiKey: string,
+    public readonly jwtSecret: string,
+    public readonly jwtAccessTtlSeconds: number,
   ) {}
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -27,7 +31,15 @@ export class AppConfig {
     if (!parsed.success) {
       throw new Error(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
     }
-    const { NODE_ENV, PORT, MONGODB_URI, INTERNAL_API_KEY } = parsed.data;
-    return new AppConfig(NODE_ENV, PORT, MONGODB_URI, INTERNAL_API_KEY);
+    const { NODE_ENV, PORT, MONGODB_URI, INTERNAL_API_KEY, JWT_SECRET, JWT_ACCESS_TTL_SECONDS } =
+      parsed.data;
+    return new AppConfig(
+      NODE_ENV,
+      PORT,
+      MONGODB_URI,
+      INTERNAL_API_KEY,
+      JWT_SECRET,
+      JWT_ACCESS_TTL_SECONDS,
+    );
   }
 }
