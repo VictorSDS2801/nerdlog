@@ -1,0 +1,73 @@
+{
+  "name": "@nerdlog/identity",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Identity service: users and authentication",
+  "license": "MIT",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --testPathIgnorePatterns e2e",
+    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPatterns e2e",
+    "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage --testPathIgnorePatterns e2e"
+  },
+  "jest": {
+    "rootDir": "src",
+    "testEnvironment": "node",
+    "testRegex": "\\.spec\\.ts$",
+    "testTimeout": 15000,
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "transform": {
+      "^.+\\.ts$": [
+        "@swc/jest",
+        {
+          "jsc": {
+            "target": "es2023",
+            "parser": {
+              "syntax": "typescript",
+              "decorators": true
+            },
+            "transform": {
+              "legacyDecorator": true,
+              "decoratorMetadata": true
+            },
+            "keepClassNames": true
+          },
+          "module": {
+            "type": "commonjs"
+          }
+        }
+      ]
+    },
+    "collectCoverageFrom": [
+      "**/*.ts",
+      "!test/**",
+      "!main.ts"
+    ],
+    "coverageDirectory": "../coverage"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/mongoose": "^12.0.2",
+    "@nestjs/platform-express": "^12.7.3",
+    "mongoose": "^9.13.6",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.7.3",
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
+  }
+}
