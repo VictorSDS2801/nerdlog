@@ -11,7 +11,7 @@
     "start:dev": "nest start --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --testPathIgnorePatterns e2e",
-    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPatterns e2e",
+    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --testPathPatterns e2e",
     "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage --testPathIgnorePatterns e2e"
   },
   "jest": {
@@ -51,7 +51,10 @@
       "!test/**",
       "!main.ts"
     ],
-    "coverageDirectory": "../coverage"
+    "coverageDirectory": "../coverage",
+    "setupFiles": [
+      "<rootDir>/test/setup-env.ts"
+    ]
   },
   "dependencies": {
     "@nerdlog/shared-kernel": "*",

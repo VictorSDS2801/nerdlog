@@ -9,6 +9,7 @@ const envSchema = z.object({
       /^mongodb(\+srv)?:\/\/.+/,
       'must be a MongoDB connection string (mongodb:// or mongodb+srv://)',
     ),
+  INTERNAL_API_KEY: z.string().min(32, 'must have at least 32 characters'),
 });
 
 export type NodeEnv = z.infer<typeof envSchema>['NODE_ENV'];
@@ -18,6 +19,7 @@ export class AppConfig {
     public readonly nodeEnv: NodeEnv,
     public readonly port: number,
     public readonly mongodbUri: string,
+    public readonly internalApiKey: string,
   ) {}
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -25,7 +27,7 @@ export class AppConfig {
     if (!parsed.success) {
       throw new Error(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
     }
-    const { NODE_ENV, PORT, MONGODB_URI } = parsed.data;
-    return new AppConfig(NODE_ENV, PORT, MONGODB_URI);
+    const { NODE_ENV, PORT, MONGODB_URI, INTERNAL_API_KEY } = parsed.data;
+    return new AppConfig(NODE_ENV, PORT, MONGODB_URI, INTERNAL_API_KEY);
   }
 }
