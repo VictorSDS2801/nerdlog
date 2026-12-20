@@ -1,0 +1,57 @@
+{
+  "name": "@nerdlog/shared-kernel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Base building blocks shared by all Nerdlog services",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "test:cov": "jest --coverage"
+  },
+  "jest": {
+    "rootDir": "src",
+    "testEnvironment": "node",
+    "testRegex": "\\.spec\\.ts$",
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "transform": {
+      "^.+\\.ts$": [
+        "@swc/jest",
+        {
+          "jsc": {
+            "target": "es2023",
+            "parser": {
+              "syntax": "typescript",
+              "decorators": true
+            },
+            "transform": {
+              "legacyDecorator": true,
+              "decoratorMetadata": true
+            },
+            "keepClassNames": true
+          },
+          "module": {
+            "type": "commonjs"
+          }
+        }
+      ]
+    },
+    "collectCoverageFrom": [
+      "**/*.ts",
+      "!test/**",
+      "!**/index.ts"
+    ],
+    "coverageDirectory": "../coverage"
+  }
+}
