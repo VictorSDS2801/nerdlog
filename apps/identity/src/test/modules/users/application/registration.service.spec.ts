@@ -38,6 +38,10 @@ class CountingPasswordHasher extends PasswordHasher {
     this.calls += 1;
     return Promise.resolve(`hashed:${plain}`);
   }
+
+  override verify(hash: string, plain: string): Promise<boolean> {
+    return Promise.resolve(hash === `hashed:${plain}`);
+  }
 }
 
 describe('RegistrationService', () => {

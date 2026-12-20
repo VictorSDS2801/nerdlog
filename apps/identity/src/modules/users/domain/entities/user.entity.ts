@@ -114,9 +114,13 @@ export class User extends Entity {
     return username;
   }
 
-  static assertValidPassword(plain: string): void {
+  static isPasswordLengthValid(plain: string): boolean {
     const length = [...plain].length;
-    if (length < User.PASSWORD_MIN_LENGTH || length > User.PASSWORD_MAX_LENGTH) {
+    return length >= User.PASSWORD_MIN_LENGTH && length <= User.PASSWORD_MAX_LENGTH;
+  }
+
+  static assertValidPassword(plain: string): void {
+    if (!User.isPasswordLengthValid(plain)) {
       throw new InvalidPasswordLengthError(User.PASSWORD_MIN_LENGTH, User.PASSWORD_MAX_LENGTH);
     }
   }
