@@ -51,7 +51,10 @@
       "!test/**",
       "!main.ts"
     ],
-    "coverageDirectory": "../coverage"
+    "coverageDirectory": "../coverage",
+    "setupFiles": [
+      "<rootDir>/test/setup-env.ts"
+    ]
   },
   "dependencies": {
     "@nerdlog/shared-kernel": "*",

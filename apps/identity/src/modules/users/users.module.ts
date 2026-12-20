@@ -7,9 +7,11 @@ import { UserRepository } from './domain/repositories/user.repository';
 import { MongooseUserRepository } from './infrastructure/persistence/mongoose-user.repository';
 import { UserDocument, UserSchema } from './infrastructure/persistence/user.schema';
 import { Argon2PasswordHasher } from './infrastructure/security/argon2-password-hasher';
+import { InternalUsersController } from './presentation/http/internal-users.controller';
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: UserDocument.name, schema: UserSchema }])],
+  controllers: [InternalUsersController],
   providers: [
     RegistrationService,
     { provide: UserRepository, useClass: MongooseUserRepository },
