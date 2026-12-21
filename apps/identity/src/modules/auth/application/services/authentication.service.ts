@@ -7,17 +7,12 @@ import { User } from '../../../users/domain/entities/user.entity';
 import { InvalidEmailError } from '../../../users/domain/errors/user.errors';
 import { UserRepository } from '../../../users/domain/repositories/user.repository';
 import { InvalidCredentialsError } from '../../domain/errors/auth.errors';
-import { AccessTokenIssuer } from '../ports/access-token-issuer';
+import { SessionService } from './session.service';
+import type { Session } from './session.service';
 
 export interface LoginInput {
   email: string;
   password: string;
-}
-
-export interface LoginResult {
-  user: User;
-  accessToken: string;
-  expiresInSeconds: number;
 }
 
 @Injectable()
@@ -27,10 +22,10 @@ export class AuthenticationService {
   constructor(
     private readonly users: UserRepository,
     private readonly passwordHasher: PasswordHasher,
-    private readonly accessTokens: AccessTokenIssuer,
+    private readonly sessions: SessionService,
   ) {}
 
-  async login(input: LoginInput): Promise<LoginResult> {
+  async login(input: LoginInput): Promise<Session> {
     const user = await this.findUserByEmail(input.email);
 
     const hashToCheck = user ? user.passwordHash : await this.getDummyHash();
@@ -42,8 +37,7 @@ export class AuthenticationService {
       throw new InvalidCredentialsError();
     }
 
-    const { accessToken, expiresInSeconds } = this.accessTokens.issue(user.id);
-    return { user, accessToken, expiresInSeconds };
+    return this.sessions.start(user);
   }
 
   private async findUserByEmail(rawEmail: string): Promise<User | null> {

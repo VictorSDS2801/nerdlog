@@ -12,10 +12,12 @@ const envSchema = z.object({
   INTERNAL_API_KEY: z.string().min(32, 'must have at least 32 characters'),
   JWT_SECRET: z.string().min(32, 'must have at least 32 characters'),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
 });
 
 export type NodeEnv = z.infer<typeof envSchema>['NODE_ENV'];
 
+/** Typed, validated configuration. The app fails fast at startup if the environment is invalid. */
 export class AppConfig {
   private constructor(
     public readonly nodeEnv: NodeEnv,
@@ -24,6 +26,7 @@ export class AppConfig {
     public readonly internalApiKey: string,
     public readonly jwtSecret: string,
     public readonly jwtAccessTtlSeconds: number,
+    public readonly refreshTokenTtlDays: number,
   ) {}
 
   static fromEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -31,8 +34,15 @@ export class AppConfig {
     if (!parsed.success) {
       throw new Error(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
     }
-    const { NODE_ENV, PORT, MONGODB_URI, INTERNAL_API_KEY, JWT_SECRET, JWT_ACCESS_TTL_SECONDS } =
-      parsed.data;
+    const {
+      NODE_ENV,
+      PORT,
+      MONGODB_URI,
+      INTERNAL_API_KEY,
+      JWT_SECRET,
+      JWT_ACCESS_TTL_SECONDS,
+      REFRESH_TOKEN_TTL_DAYS,
+    } = parsed.data;
     return new AppConfig(
       NODE_ENV,
       PORT,
@@ -40,6 +50,7 @@ export class AppConfig {
       INTERNAL_API_KEY,
       JWT_SECRET,
       JWT_ACCESS_TTL_SECONDS,
+      REFRESH_TOKEN_TTL_DAYS,
     );
   }
 }
