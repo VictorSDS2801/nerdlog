@@ -17,6 +17,8 @@ interface LoginBody {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
+  refreshToken: string;
+  refreshTokenExpiresAt: string;
   user: { id: string; email: string; username: string; createdAt: string };
 }
 
@@ -71,6 +73,8 @@ describe('POST /internal/auth/login (e2e)', () => {
     expect(response.status).toBe(200);
     expect(body.tokenType).toBe('Bearer');
     expect(body.expiresIn).toBe(900);
+    expect(body.refreshToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(new Date(body.refreshTokenExpiresAt).getTime()).toBeGreaterThan(Date.now());
     expect(body.user.username).toBe('victor');
     expect(body.user).not.toHaveProperty('passwordHash');
 

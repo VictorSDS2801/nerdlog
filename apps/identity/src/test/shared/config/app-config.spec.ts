@@ -77,4 +77,15 @@ describe('AppConfig', () => {
   it('rejects an unknown NODE_ENV', () => {
     expect(() => AppConfig.fromEnv({ ...base, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
   });
+
+  it('reads and defaults REFRESH_TOKEN_TTL_DAYS', () => {
+    expect(AppConfig.fromEnv(base).refreshTokenTtlDays).toBe(30);
+    expect(AppConfig.fromEnv({ ...base, REFRESH_TOKEN_TTL_DAYS: '7' }).refreshTokenTtlDays).toBe(7);
+  });
+
+  it.each(['0', '91', 'abc'])('rejects REFRESH_TOKEN_TTL_DAYS "%s"', (value) => {
+    expect(() => AppConfig.fromEnv({ ...base, REFRESH_TOKEN_TTL_DAYS: value })).toThrow(
+      /REFRESH_TOKEN_TTL_DAYS/,
+    );
+  });
 });

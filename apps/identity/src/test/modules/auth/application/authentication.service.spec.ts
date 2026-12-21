@@ -1,69 +1,40 @@
-import { AccessTokenIssuer } from '../../../../modules/auth/application/ports/access-token-issuer';
-import type { IssuedAccessToken } from '../../../../modules/auth/application/ports/access-token-issuer';
 import { AuthenticationService } from '../../../../modules/auth/application/services/authentication.service';
+import { SessionService } from '../../../../modules/auth/application/services/session.service';
 import { InvalidCredentialsError } from '../../../../modules/auth/domain/errors/auth.errors';
-import { PasswordHasher } from '../../../../modules/users/application/ports/password-hasher';
 import { User } from '../../../../modules/users/domain/entities/user.entity';
-import { UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
-
-class InMemoryUserRepository extends UserRepository {
-  readonly saved: User[] = [];
-
-  override findById(id: string): Promise<User | null> {
-    return Promise.resolve(this.saved.find((user) => user.id === id) ?? null);
-  }
-
-  override findByEmail(email: string): Promise<User | null> {
-    return Promise.resolve(this.saved.find((user) => user.email === email) ?? null);
-  }
-
-  override findByUsername(username: string): Promise<User | null> {
-    return Promise.resolve(this.saved.find((user) => user.username === username) ?? null);
-  }
-
-  override save(user: User): Promise<void> {
-    this.saved.push(user);
-    return Promise.resolve();
-  }
-}
-
-class FakePasswordHasher extends PasswordHasher {
-  hashCalls = 0;
-  verifyCalls = 0;
-
-  override hash(plain: string): Promise<string> {
-    this.hashCalls += 1;
-    return Promise.resolve(`hashed:${plain}`);
-  }
-
-  override verify(hash: string, plain: string): Promise<boolean> {
-    this.verifyCalls += 1;
-    return Promise.resolve(hash === `hashed:${plain}`);
-  }
-}
-
-class FakeAccessTokenIssuer extends AccessTokenIssuer {
-  readonly issuedFor: string[] = [];
-
-  override issue(userId: string): IssuedAccessToken {
-    this.issuedFor.push(userId);
-    return { accessToken: `token-for-${userId}`, expiresInSeconds: 900 };
-  }
-}
+import { AppConfig } from '../../../../shared/config/app-config';
+import {
+  FakeAccessTokenIssuer,
+  FakePasswordHasher,
+  FakeRefreshTokenGenerator,
+  InMemoryRefreshTokenRepository,
+  InMemoryUserRepository,
+} from '../../../support/fakes';
 
 describe('AuthenticationService', () => {
   const password = 'correct horse battery';
   let users: InMemoryUserRepository;
   let hasher: FakePasswordHasher;
-  let tokens: FakeAccessTokenIssuer;
+  let refreshTokens: InMemoryRefreshTokenRepository;
   let service: AuthenticationService;
   let registered: User;
 
   beforeEach(async () => {
     users = new InMemoryUserRepository();
     hasher = new FakePasswordHasher();
-    tokens = new FakeAccessTokenIssuer();
-    service = new AuthenticationService(users, hasher, tokens);
+    refreshTokens = new InMemoryRefreshTokenRepository();
+    const sessions = new SessionService(
+      users,
+      refreshTokens,
+      new FakeRefreshTokenGenerator(),
+      new FakeAccessTokenIssuer(),
+      AppConfig.fromEnv({
+        MONGODB_URI: 'mongodb://localhost:27018/identity_db',
+        INTERNAL_API_KEY: 'k'.repeat(32),
+        JWT_SECRET: 'j'.repeat(32),
+      }),
+    );
+    service = new AuthenticationService(users, hasher, sessions);
     registered = User.create({
       email: 'victor@example.com',
       username: 'victor',
@@ -72,26 +43,27 @@ describe('AuthenticationService', () => {
     await users.save(registered);
   });
 
-  it('logs in with the correct credentials and issues an access token', async () => {
-    const result = await service.login({ email: 'victor@example.com', password });
+  it('logs in with the correct credentials and starts a session', async () => {
+    const session = await service.login({ email: 'victor@example.com', password });
 
-    expect(result.user.id).toBe(registered.id);
-    expect(result.accessToken).toBe(`token-for-${registered.id}`);
-    expect(result.expiresInSeconds).toBe(900);
+    expect(session.user.id).toBe(registered.id);
+    expect(session.accessToken).toBe(`access-for-${registered.id}`);
+    expect(session.refreshToken).toBe('raw-token-1');
+    expect(refreshTokens.tokens).toHaveLength(1);
   });
 
   it('accepts the e-mail in any case and with surrounding spaces', async () => {
-    const result = await service.login({ email: '  VICTOR@Example.com ', password });
+    const session = await service.login({ email: '  VICTOR@Example.com ', password });
 
-    expect(result.user.id).toBe(registered.id);
+    expect(session.user.id).toBe(registered.id);
   });
 
-  it('rejects a wrong password without issuing a token', async () => {
+  it('rejects a wrong password without starting a session', async () => {
     await expect(
       service.login({ email: 'victor@example.com', password: 'wrong password' }),
     ).rejects.toBeInstanceOf(InvalidCredentialsError);
 
-    expect(tokens.issuedFor).toHaveLength(0);
+    expect(refreshTokens.tokens).toHaveLength(0);
   });
 
   it('rejects an unknown e-mail with the same error', async () => {
@@ -99,7 +71,7 @@ describe('AuthenticationService', () => {
       InvalidCredentialsError,
     );
 
-    expect(tokens.issuedFor).toHaveLength(0);
+    expect(refreshTokens.tokens).toHaveLength(0);
   });
 
   it('verifies against a dummy hash when the account does not exist', async () => {
