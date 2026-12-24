@@ -1,4 +1,10 @@
 import {
+  loginRequestSchema,
+  refreshTokenRequestSchema,
+  registerRequestSchema,
+} from '@nerdlog/contracts';
+import type { LoginRequest, RefreshTokenRequest, RegisterRequest } from '@nerdlog/contracts';
+import {
   Body,
   Controller,
   HttpCode,
@@ -13,10 +19,7 @@ import { InternalKeyGuard } from '../../../../shared/http/internal-key.guard';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe';
 import { AuthenticationService } from '../../application/services/authentication.service';
 import { SessionService } from '../../application/services/session.service';
-import { loginSchema } from './login.request';
-import type { LoginRequest } from './login.request';
-import { refreshTokenSchema } from './refresh-token.request';
-import type { RefreshTokenRequest } from './refresh-token.request';
+import { SignUpService } from '../../application/services/sign-up.service';
 import { toSessionResponse } from './session.response';
 import type { SessionResponse } from './session.response';
 
@@ -27,12 +30,21 @@ export class InternalAuthController {
   constructor(
     private readonly authentication: AuthenticationService,
     private readonly sessions: SessionService,
+    private readonly signUp: SignUpService,
   ) {}
+
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  async register(
+    @Body(new ZodValidationPipe(registerRequestSchema)) body: RegisterRequest,
+  ): Promise<SessionResponse> {
+    return toSessionResponse(await this.signUp.signUp(body));
+  }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body(new ZodValidationPipe(loginSchema)) body: LoginRequest,
+    @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
   ): Promise<SessionResponse> {
     return toSessionResponse(await this.authentication.login(body));
   }
@@ -40,7 +52,7 @@ export class InternalAuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(
-    @Body(new ZodValidationPipe(refreshTokenSchema)) body: RefreshTokenRequest,
+    @Body(new ZodValidationPipe(refreshTokenRequestSchema)) body: RefreshTokenRequest,
   ): Promise<SessionResponse> {
     return toSessionResponse(await this.sessions.refresh(body.refreshToken));
   }
@@ -48,7 +60,7 @@ export class InternalAuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
-    @Body(new ZodValidationPipe(refreshTokenSchema)) body: RefreshTokenRequest,
+    @Body(new ZodValidationPipe(refreshTokenRequestSchema)) body: RefreshTokenRequest,
   ): Promise<void> {
     await this.sessions.end(body.refreshToken);
   }

@@ -6,6 +6,7 @@ import { AccessTokenIssuer } from './application/ports/access-token-issuer';
 import { RefreshTokenGenerator } from './application/ports/refresh-token-generator';
 import { AuthenticationService } from './application/services/authentication.service';
 import { SessionService } from './application/services/session.service';
+import { SignUpService } from './application/services/sign-up.service';
 import { RefreshTokenRepository } from './domain/repositories/refresh-token.repository';
 import { MongooseRefreshTokenRepository } from './infrastructure/persistence/mongoose-refresh-token.repository';
 import {
@@ -25,6 +26,7 @@ import { InternalAuthController } from './presentation/http/internal-auth.contro
   providers: [
     AuthenticationService,
     SessionService,
+    SignUpService,
     { provide: AccessTokenIssuer, useClass: JwtAccessTokenIssuer },
     { provide: RefreshTokenRepository, useClass: MongooseRefreshTokenRepository },
     { provide: RefreshTokenGenerator, useClass: CryptoRefreshTokenGenerator },

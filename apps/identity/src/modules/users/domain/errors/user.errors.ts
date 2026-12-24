@@ -42,3 +42,9 @@ export class UsernameAlreadyInUseError extends DomainError {
     super('USERNAME_ALREADY_IN_USE', 'This username is already in use');
   }
 }
+
+export class UserNotFoundError extends DomainError {
+  constructor() {
+    super('USER_NOT_FOUND', 'User not found');
+  }
+}

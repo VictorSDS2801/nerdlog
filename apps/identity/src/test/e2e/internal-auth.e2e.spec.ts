@@ -9,7 +9,7 @@ import type { Model } from 'mongoose';
 import request from 'supertest';
 
 import { AppModule } from '../../app.module';
-import { ACCESS_TOKEN_ISSUER } from '../../modules/auth/infrastructure/security/jwt-access-token.issuer';
+import { ACCESS_TOKEN_ISSUER } from '@nerdlog/contracts';
 import { UserDocument } from '../../modules/users/infrastructure/persistence/user.schema';
 import { TEST_INTERNAL_API_KEY, TEST_JWT_SECRET } from '../setup-env';
 

@@ -1,15 +1,9 @@
+import type { SessionDto } from '@nerdlog/contracts';
+
 import { toUserResponse } from '../../../users/presentation/http/user.response';
-import type { UserResponse } from '../../../users/presentation/http/user.response';
 import type { Session } from '../../application/services/session.service';
 
-export interface SessionResponse {
-  accessToken: string;
-  tokenType: 'Bearer';
-  expiresIn: number;
-  refreshToken: string;
-  refreshTokenExpiresAt: string;
-  user: UserResponse;
-}
+export type SessionResponse = SessionDto;
 
 export function toSessionResponse(session: Session): SessionResponse {
   return {

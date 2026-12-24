@@ -1,11 +1,8 @@
+import type { UserDto } from '@nerdlog/contracts';
+
 import type { User } from '../../domain/entities/user.entity';
 
-export interface UserResponse {
-  id: string;
-  email: string;
-  username: string;
-  createdAt: string;
-}
+export type UserResponse = UserDto;
 
 export function toUserResponse(user: User): UserResponse {
   return {
