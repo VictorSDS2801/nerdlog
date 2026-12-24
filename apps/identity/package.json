@@ -57,6 +57,7 @@
     ]
   },
   "dependencies": {
+    "@nerdlog/contracts": "*",
     "@nerdlog/shared-kernel": "*",
     "@nestjs/common": "^12.7.3",
     "@nestjs/core": "^12.7.3",

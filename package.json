@@ -22,10 +22,12 @@
     "db:logs": "docker compose logs -f mongo",
     "db:shell": "docker compose exec mongo mongosh --port 27018",
     "build": "npm run build --workspaces --if-present",
-    "build:packages": "npm run build -w @nerdlog/shared-kernel",
+    "build:packages": "npm run build -w @nerdlog/shared-kernel -w @nerdlog/contracts",
     "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
     "test": "npm run build:packages && npm run test --workspaces --if-present",
-    "test:e2e": "npm run test:e2e --workspaces --if-present"
+    "test:e2e": "npm run test:e2e --workspaces --if-present",
+    "dev:identity": "npm run build:packages && npm run start:dev -w @nerdlog/identity",
+    "dev:bff": "npm run build:packages && npm run start:dev -w @nerdlog/bff"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

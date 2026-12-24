@@ -1,10 +1,8 @@
+import { ACCESS_TOKEN_ISSUER } from '@nerdlog/contracts';
 import { decode, verify } from 'jsonwebtoken';
 import type { JwtPayload } from 'jsonwebtoken';
 
-import {
-  ACCESS_TOKEN_ISSUER,
-  JwtAccessTokenIssuer,
-} from '../../../../modules/auth/infrastructure/security/jwt-access-token.issuer';
+import { JwtAccessTokenIssuer } from '../../../../modules/auth/infrastructure/security/jwt-access-token.issuer';
 import { AppConfig } from '../../../../shared/config/app-config';
 
 const SECRET = 's'.repeat(40);

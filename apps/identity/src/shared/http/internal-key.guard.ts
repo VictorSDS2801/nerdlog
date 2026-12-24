@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
+import { INTERNAL_KEY_HEADER } from '@nerdlog/contracts';
 import {
   Injectable,
   UnauthorizedException,
@@ -9,8 +10,6 @@ import {
 import type { Request } from 'express';
 
 import { AppConfig } from '../config/app-config';
-
-export const INTERNAL_KEY_HEADER = 'x-internal-key';
 
 function digest(value: string): Buffer {
   return createHash('sha256').update(value).digest();
